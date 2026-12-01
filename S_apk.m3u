@@ -43,7 +43,7 @@ https://raw.githubusercontent.com/raid35/bein/main/thmanyah.m3u
 #EXTINF:-1 tvg-id="ALWAN" tvg-name="|VIP| SKY TNT" tvg-logo="https://i.ibb.co.com/7dNPfNGB/Tntsports1.png",group-title="|VIP| SKY TNT",|VIP| SKY TNT
 https://raw.githubusercontent.com/raid35/europe/main/VIP_UK
 
-#EXTINF:-1 tvg-id="" tvg-name="|VIP| ARENA PREMIUM" tvg-logo="https://bigtv.rs/logo_kanala/arena_premium_4_hd.png", group-title="|VIP| SPORT_UROP", |VIP| ARENA PREMIUM
+#EXTINF:-1 tvg-id="" tvg-name="|VIP| ARENA PREMIUM" tvg-logo="https://bigtv.rs/logo_kanala/arena_premium_4_hd.png", group-title="|VIP| ARENA PREMIUM", |VIP| ARENA PREMIUM
 https://raw.githubusercontent.com/raid35/europe/main/as_premium
 
 #EXTINF:-1 tvg-id="" tvg-name="|VIP| SPORT_UROP" tvg-logo="https://i.top4top.io/p_3740rzbk81.png", group-title="|VIP| SPORT_UROP", |VIP| SPORT_UROP
