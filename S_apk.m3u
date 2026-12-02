@@ -40,6 +40,9 @@ https://raw.githubusercontent.com/raid35/bein/main/shahid_SPORT.m3u
 #EXTINF:-1 tvg-id="" tvg-name="Thmanayh" tvg-logo="http://tv.asc.vg/shahid.sport.png",group-title="Thmanayh", Thmanayh
 https://raw.githubusercontent.com/raid35/bein/main/thmanyah.m3u
 
+#EXTINF:-1 tvg-id="ALWAN" tvg-name="|VIP| USA" tvg-logo="https://www.pngmart.com/files/17/USA-Flag-Transparent-PNG.png",group-title="|VIP| USA",|VIP| USA
+https://raw.githubusercontent.com/raid35/europe/main/usa
+
 #EXTINF:-1 tvg-id="ALWAN" tvg-name="|VIP| SKY TNT" tvg-logo="https://i.ibb.co.com/7dNPfNGB/Tntsports1.png",group-title="|VIP| SKY TNT",|VIP| SKY TNT
 https://raw.githubusercontent.com/raid35/europe/main/VIP_UK
 
