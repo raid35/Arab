@@ -7,40 +7,109 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.15.9/shaka-player.ui.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.15.9/controls.min.css" rel="stylesheet">
     <style>
-        body, html { margin: 0; padding: 0; background: #000; width: 100%; height: 100%; overflow: hidden; }
-        .shaka-video-container { width: 100%; height: 100%; }
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .shaka-video-container {
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
 
-        /* --- محرك معالجة الألوان (هنا السحر) --- */
-        video { 
-            width: 100%; 
-            height: 100%; 
+        /* --- محرك معالجة الألوان (Siksa Vivid Engine) --- */
+        video {
+            width: 100%;
+            height: 100%;
             object-fit: contain;
-            /* زيادة التباين والتشبع والحدة لتحاكي جودة الهاتف */
             filter: contrast(1.1) saturate(1.2) brightness(1.05);
-            /* تحسين جودة الحواف (الحدة) */
             image-rendering: -webkit-optimize-contrast;
             image-rendering: crisp-edges;
         }
 
-        /* تنسيق خاص لدائرة التحميل */
+        /* تنسيق دائرة التحميل */
         .shaka-spinner-container {
-            width: 100% !important; height: 100% !important;
-            display: flex; justify-content: center; align-items: center;
+            width: 100% !important;
+            height: 100% !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         .shaka-spinner {
-            width: 75px !important; height: 75px !important;
+            width: 75px !important;
+            height: 75px !important;
             border-width: 6px !important;
             border-top-color: #ff6b35 !important;
         }
-        
-        /* جعل شريط التحكم مريح للعين في التلفاز */
-        .shaka-bottom-controls { direction: ltr; padding-bottom: 20px; }
+
+        /* شريط التحكم للتلفاز */
+        .shaka-bottom-controls {
+            direction: ltr;
+            padding-bottom: 20px;
+        }
+
+        /* شاشة حالة الخطأ البسيطة */
+        #status-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            z-index: 50;
+            text-align: center;
+            padding: 20px;
+        }
+        #status-overlay.visible {
+            display: flex;
+        }
+        #status-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ff6b35;
+        }
+        #status-detail {
+            font-size: 0.9rem;
+            color: #ccc;
+            max-width: 520px;
+            direction: ltr;
+        }
+        #retry-btn {
+            margin-top: 6px;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #ff6b35;
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #retry-btn:hover, #retry-btn:focus {
+            background: #e25522;
+            outline: 2px solid #fff;
+        }
     </style>
 </head>
 <body>
 
     <div data-shaka-player-container class="shaka-video-container">
         <video id="dash-video" data-shaka-player autoplay crossorigin="anonymous" playsinline></video>
+    </div>
+
+    <div id="status-overlay" role="alert">
+        <div id="status-title">تعذّر تشغيل البث</div>
+        <div id="status-detail"></div>
+        <button id="retry-btn" type="button">إعادة المحاولة</button>
     </div>
 
     <script>
@@ -59,51 +128,134 @@
                 url: "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv/abudhabi_sports_1/abudhabi_sports_1_dash_enc/index.mpd",
                 kid: "e78769d87a41e15036a4fb8bfdf1371e",
                 key: "37be0375dc9fe544c3c6de6a105f7c0a"
-            },        
+            },
             "el_bilad": {
                 url: "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv/abudhabi_sports_2/abudhabi_sports_2_dash_enc/index.mpd",
-                kid: "386a5e1166d9102709888c3468ce1f56", 
+                kid: "386a5e1166d9102709888c3468ce1f56",
                 key: "73bd0bd25a148b3a80116ecdd085ead6"
-            }
+            "el_bilad": {
+                      url: "http://edge01.cdn.omxx.net:80/live/ar/dz/xx/el_bilad/index.m3u8"
+             }
         };
 
+        const DEFAULT_CHANNEL_ID = "sport1";
+
+        function resolveChannel(rawId) {
+            const cleaned = (rawId || DEFAULT_CHANNEL_ID).trim().toLowerCase();
+            const matchedKey = Object.keys(channelList).find(k => k.toLowerCase() === cleaned);
+            return channelList[matchedKey] || channelList[DEFAULT_CHANNEL_ID];
+        }
+
+        function showStatus(title, detail) {
+            const overlay = document.getElementById('status-overlay');
+            document.getElementById('status-title').textContent = title;
+            document.getElementById('status-detail').textContent = detail || '';
+            overlay.classList.add('visible');
+        }
+
+        function hideStatus() {
+            document.getElementById('status-overlay').classList.remove('visible');
+        }
+
+        async function loadChannelStream(player, channel) {
+            hideStatus();
+
+            const config = {
+                abr: {
+                    enabled: true,
+                    switchInterval: 1
+                },
+                streaming: {
+                    bufferingGoal: 45,
+                    rebufferingGoal: 2,
+                    lowLatencyEnabled: true,
+                    retryParameters: {
+                        maxAttempts: 4,
+                        baseDelay: 1000,
+                        backoffFactor: 1.5,
+                        fuzzFactor: 0.5
+                    }
+                }
+            };
+
+            const clearKeys = {};
+            if (Array.isArray(channel.keys)) {
+                channel.keys.forEach(item => {
+                    if (item && item.kid && item.key) {
+                        clearKeys[item.kid.trim()] = item.key.trim();
+                    }
+                });
+            } else if (channel.kid && channel.key) {
+                clearKeys[channel.kid.trim()] = channel.key.trim();
+            }
+
+            if (Object.keys(clearKeys).length > 0) {
+                config.drm = { clearKeys };
+            }
+
+            player.configure(config);
+
+            const netEngine = player.getNetworkingEngine();
+            netEngine.clearAllRequestFilters();
+            netEngine.registerRequestFilter((type, request) => {
+                if (channel.headers && typeof channel.headers === 'object') {
+                    Object.entries(channel.headers).forEach(([headerName, headerValue]) => {
+                        request.headers[headerName] = headerValue;
+                    });
+                }
+            });
+
+            try {
+                await player.load(channel.url);
+            } catch (err) {
+                showStatus('تعذّر تحميل القناة', err && err.message ? err.message : String(err));
+            }
+        }
+
         async function initPlayer() {
+            shaka.polyfill.installAll();
+
+            if (!shaka.Player.isBrowserSupported()) {
+                showStatus('المتصفح غير مدعوم', 'Shaka Player is not supported on this browser.');
+                return;
+            }
+
             const video = document.getElementById('dash-video');
             const ui = video['ui'];
             const controls = ui.getControls();
             const player = controls.getPlayer();
 
             const params = new URLSearchParams(window.location.search);
-            const channelId = params.get('id') || "sps1";
-            const channel = channelList[channelId];
+            const activeChannel = resolveChannel(params.get('id'));
 
-            if (!channel) return;
-
-            // فلتر تخطي حماية السيرفر
-            player.getNetworkingEngine().registerRequestFilter(function(type, request) {
-                request.headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+            player.addEventListener('error', (event) => {
+                const detail = event.detail;
+                showStatus(
+                    'حدث خطأ أثناء البث',
+                    detail ? `Code ${detail.code}: ${detail.message || ''}` : 'Playback error'
+                );
             });
 
-            const drmConfig = {};
-            drmConfig[channel.kid] = channel.key;
+            document.getElementById('retry-btn').addEventListener('click', () => {
+                loadChannelStream(player, activeChannel);
+            });
 
-            player.configure({
-                drm: { clearKeys: drmConfig },
-                abr: { enabled: true, switchInterval: 1 },
-                streaming: {
-                    bufferingGoal: 45, // زيادة التخزين المؤقت لثبات الجودة الناقية
-                    rebufferingGoal: 2,
-                    lowLatencyEnabled: true
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'm' || e.key === 'M') {
+                    video.muted = !video.muted;
+                } else if (e.key === 'f' || e.key === 'F') {
+                    if (!document.fullscreenElement) {
+                        video.requestFullscreen && video.requestFullscreen().catch(() => {});
+                    } else {
+                        document.exitFullscreen && document.exitFullscreen().catch(() => {});
+                    }
                 }
             });
 
-            try {
-                await player.load(channel.url);
-            } catch (e) { console.error('Load Error:', e); }
+            await loadChannelStream(player, activeChannel);
         }
 
         document.addEventListener('shaka-ui-loaded', initPlayer);
     </script>
 </body>
 </html>
-
