@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siksa TV Pro - Vivid Colors</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.15.9/shaka-player.ui.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.15.9/controls.min.css" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; background: #000; width: 100%; height: 100%; overflow: hidden; }
+        .shaka-video-container { width: 100%; height: 100%; }
+
+        /* --- محرك معالجة الألوان (هنا السحر) --- */
+        video { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain;
+            /* زيادة التباين والتشبع والحدة لتحاكي جودة الهاتف */
+            filter: contrast(1.1) saturate(1.2) brightness(1.05);
+            /* تحسين جودة الحواف (الحدة) */
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+
+        /* تنسيق خاص لدائرة التحميل */
+        .shaka-spinner-container {
+            width: 100% !important; height: 100% !important;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .shaka-spinner {
+            width: 75px !important; height: 75px !important;
+            border-width: 6px !important;
+            border-top-color: #ff6b35 !important;
+        }
+        
+        /* جعل شريط التحكم مريح للعين في التلفاز */
+        .shaka-bottom-controls { direction: ltr; padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div data-shaka-player-container class="shaka-video-container">
+        <video id="dash-video" data-shaka-player autoplay crossorigin="anonymous" playsinline></video>
+    </div>
+
+    <script>
+        const channelList = {
+            },
+            "bein1": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298125.ts",
+            },
+            "bein2": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298126.ts",
+            },
+            "bein3": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298127.ts",
+            },
+              "bein4": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298128.ts",
+            },
+            "bein5": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298129.ts",
+            },
+            "bein6": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298130.ts",
+            },
+               "bein7": {
+                url: " "ADS1": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298131.ts",
+            },
+            "bein8": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298132.ts",
+            },
+            "bein9": {
+                url: "http://u.goldeniptv.com:2052/live/046250403080/44b07a60a91a/298133.ts",
+            }
+        };
+
+        function applyAudioSettings(video, player) {
+            video.muted = false;
+            video.defaultMuted = false;
+            video.volume = 1.0;
+
+            const audioTracks = player.getAudioTracks();
+            if (audioTracks && audioTracks.length > 0) {
+                const selectedTrack = audioTracks.find(track => track.active) || audioTracks[0];
+                if (selectedTrack && !selectedTrack.active) {
+                    player.selectAudioTrack(selectedTrack);
+                }
+            }
+        }
+
+        async function initPlayer() {
+            const video = document.getElementById('dash-video');
+            const ui = video['ui'];
+            const controls = ui.getControls();
+            const player = controls.getPlayer();
+
+            const params = new URLSearchParams(window.location.search);
+            const channelId = params.get('id') || "el_heddaf";
+            const channel = channelList[channelId];
+
+            if (!channel) return;
+
+            video.muted = false;
+            video.volume = 1.0;
+
+            // فلتر تخطي حماية السيرفر
+            player.getNetworkingEngine().registerRequestFilter(function(type, request) {
+                request.headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+            });
+
+            const playerConfig = {
+                abr: { enabled: true, switchInterval: 1 },
+                streaming: {
+                    bufferingGoal: 45,
+                    rebufferingGoal: 2,
+                    lowLatencyEnabled: true
+                }
+            };
+
+            if (channel.kid && channel.key) {
+                playerConfig.drm = {
+                    clearKeys: {
+                        [channel.kid]: channel.key
+                    }
+                };
+            }
+
+            player.configure(playerConfig);
+
+            player.addEventListener('trackschanged', () => {
+                applyAudioSettings(video, player);
+            });
+
+            try {
+                await player.load(channel.url);
+                applyAudioSettings(video, player);
+                await video.play().catch(() => {});
+            } catch (e) {
+                console.error('Load Error:', e);
+            }
+        }
+
+        document.addEventListener('shaka-ui-loaded', initPlayer);
+    </script>
+</body>
+</html>
