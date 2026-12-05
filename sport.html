@@ -70,6 +70,20 @@
             }
         };
 
+        function applyAudioSettings(video, player) {
+            video.muted = false;
+            video.defaultMuted = false;
+            video.volume = 1.0;
+
+            const audioTracks = player.getAudioTracks();
+            if (audioTracks && audioTracks.length > 0) {
+                const selectedTrack = audioTracks.find(track => track.active) || audioTracks[0];
+                if (selectedTrack && !selectedTrack.active) {
+                    player.selectAudioTrack(selectedTrack);
+                }
+            }
+        }
+
         async function initPlayer() {
             const video = document.getElementById('dash-video');
             const ui = video['ui'];
@@ -77,32 +91,49 @@
             const player = controls.getPlayer();
 
             const params = new URLSearchParams(window.location.search);
-            const channelId = params.get('id') || "sps1";
+            const channelId = params.get('id') || "el_heddaf";
             const channel = channelList[channelId];
 
             if (!channel) return;
+
+            video.muted = false;
+            video.volume = 1.0;
 
             // فلتر تخطي حماية السيرفر
             player.getNetworkingEngine().registerRequestFilter(function(type, request) {
                 request.headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
             });
 
-            const drmConfig = {};
-            drmConfig[channel.kid] = channel.key;
-
-            player.configure({
-                drm: { clearKeys: drmConfig },
+            const playerConfig = {
                 abr: { enabled: true, switchInterval: 1 },
                 streaming: {
-                    bufferingGoal: 45, // زيادة التخزين المؤقت لثبات الجودة الناقية
+                    bufferingGoal: 45,
                     rebufferingGoal: 2,
                     lowLatencyEnabled: true
                 }
+            };
+
+            if (channel.kid && channel.key) {
+                playerConfig.drm = {
+                    clearKeys: {
+                        [channel.kid]: channel.key
+                    }
+                };
+            }
+
+            player.configure(playerConfig);
+
+            player.addEventListener('trackschanged', () => {
+                applyAudioSettings(video, player);
             });
 
             try {
                 await player.load(channel.url);
-            } catch (e) { console.error('Load Error:', e); }
+                applyAudioSettings(video, player);
+                await video.play().catch(() => {});
+            } catch (e) {
+                console.error('Load Error:', e);
+            }
         }
 
         document.addEventListener('shaka-ui-loaded', initPlayer);
