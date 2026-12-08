@@ -2,7 +2,7 @@
 #EXTINF:-1 tvg-id="CanalAlgerie.ar" tvg-name="DZ | ENTV HD" tvg-logo="https://www.entv.dz/sites/default/files/styles/thumbnail/public/logos/logo-entv-tV1.png.webp?itok=BFDLIIuY" group-title="ALGERIA |A| ",DZ | ENTV HD
 http://edge01.cdn.omxx.net:80/live/ar/dz/xx/program_national/index.m3u8
 #EXTINF:-1 tvg-id="CanalAlgerie.ar" tvg-name="DZ | CANAL ALGERIE" tvg-logo="https://www.entv.dz/sites/default/files/styles/thumbnail/public/logos/logo-entv-tV2.png.webp?itok=9e7qO3Uc" group-title="ALGERIA |A| ",DZ | CANAL ALGERIE
-https://list.iptvcat.net/my_list/s/9f5d198807f3f697e4fd7d5626f9538d.m3u8
+https://n-2-1.eu.cdn-redge.media/livehls/oeu/mt/live/canal_algerie/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="DZ | TV3 AL IKHBARIA" tvg-logo="https://www.entv.dz/sites/default/files/styles/thumbnail/public/logos/logo-entv-tV3.png.webp?itok=AH9qQ32X" group-title="ALGERIA |B| ",DZ | TV3 AL IKHBARIA
 http://edge01.cdn.omxx.net:80/live/ar/dz/xx/a3_1119/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="DZ | TV4 TAMAZIGH" tvg-logo="https://www.entv.dz/sites/default/files/styles/thumbnail/public/logos/logo-entv-tV4.png.webp?itok=DwNIsPKH" group-title="ALGERIA |A| ",DZ | TV4 TAMAZIGH
@@ -24,13 +24,13 @@ http://edge01.cdn.omxx.net:80/live/ar/dz/xx/salam/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="DZ | Onetv" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkxTUy6hCjHYxxpyf_4QFoqojnqSdm11VmgBU-L6UoFg&s=10" group-title="ALGERIA |A| ",DZ | Onetv TV
 intent://edge01.cdn.omxx.net:80/live/ar/dz/xx/one/index.m3u88#Intent;scheme=http;type=video/*;package=com.example.sis;end
 #EXTINF:-1 tvg-id="" tvg-name="DZ | ENNAHAR TV " tvg-logo="http://pro.netmos.ovh:6051/img/tsawer/DZ/DZ.ennahar.news.png" group-title="ALGERIA |A| ",DZ | ENNAHAR TV
-https://list.iptvcat.net/my_list/s/26ecc4989cc327b1d02bfe04a4bc5e5f.m3u8
+http://edge01.cdn.omxx.net/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8?checkedby:iptvcat.net
 #EXTINF:-1 tvg-id="Echorouk.TV.eg" tvg-name="DZ | ECHOROUK TV HD" tvg-logo="http://pro.netmos.ovh:6051/img/tsawer/DZ/DZ.echourouk.TV.png" group-title="ALGERIA |A| ",DZ | ECHOROUK TV HD
-https://list.iptvcat.net/my_list/s/4a431a96a218e167d66c4ad1aa763e59.m3u8
+http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk/index.m3u8?checkedby:iptvcat.net
 #EXTINF:-1 tvg-id="" tvg-name="DZ | ECHOROUK NEWS" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/ECHOUROUK-NEWS.png/250px-ECHOUROUK-NEWS.png" group-title="ALGERIA |A| ",DZ | ECHOROUK NEWS
 intent://edge01.cdn.omxx.net:80/live/ar/dz/xx/echoruk_news/index.m3u8#Intent;scheme=http;type=video/*;package=com.example.sis;end
 #EXTINF:-1 tvg-id="" tvg-name="DZ | EL BILAD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/El_Bilad_%28journal%29.png/250px-El_Bilad_%28journal%29.png" group-title="ALGERIA |A| ",DZ | EL BILAD
-https://list.iptvcat.net/my_list/s/3470ff095e3229fb5d927884371e8760.m3u8
+http://edge01.cdn.omxx.net/live/ar/dz/xx/el_bilad/tracks-v1a1/mono.ts.m3u8?checkedby%3Aiptvcat.net
 #EXTINF:-1 tvg-id="" tvg-name="DZ | AL HAYAT TV " tvg-logo="https://cdn.elhayat.dz/wp-content/uploads/2024/08/LOGO-ELHAYAT-.DZ_00000.png" group-title="ALGERIA |A| ",DZ | AL HAYAT TV
 intent://edge01.cdn.omxx.net:80/live/ar/dz/xx/el_hayat_algerie/index.m3u8#Intent;scheme=http;type=video/*;package=com.example.sis;end
 #EXTINF:-1 tvg-id="" tvg-name="DZ | ZAHRA TV" tvg-logo="https://www.zahratv.net/cdn/about/Logo11.png" group-title="ALGERIA |A| ",DZ | ZAHRA TV
