@@ -24,9 +24,9 @@ http://edge01.cdn.omxx.net:80/live/ar/dz/xx/salam/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="DZ | Onetv" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkxTUy6hCjHYxxpyf_4QFoqojnqSdm11VmgBU-L6UoFg&s=10" group-title="ALGERIA |A| ",DZ | Onetv TV
 intent://edge01.cdn.omxx.net:80/live/ar/dz/xx/one/index.m3u88#Intent;scheme=http;type=video/*;package=com.example.sis;end
 #EXTINF:-1 tvg-id="" tvg-name="DZ | ENNAHAR TV " tvg-logo="http://pro.netmos.ovh:6051/img/tsawer/DZ/DZ.ennahar.news.png" group-title="ALGERIA |A| ",DZ | ENNAHAR TV
-http://edge01.cdn.omxx.net/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8?checkedby:iptvcat.net
+http://edge02.cdn.omxx.net:80/live/ar/dz/xx/ennahar_tv_algerie/index.m3u8
 #EXTINF:-1 tvg-id="Echorouk.TV.eg" tvg-name="DZ | ECHOROUK TV HD" tvg-logo="http://pro.netmos.ovh:6051/img/tsawer/DZ/DZ.echourouk.TV.png" group-title="ALGERIA |A| ",DZ | ECHOROUK TV HD
-http://edge01.cdn.omxx.net/live/ar/dz/xx/echoruk/index.m3u8?checkedby:iptvcat.net
+http://edge02.cdn.omxx.net:80/live/ar/dz/xx/echoruk/index.m3u8
 #EXTINF:-1 tvg-id="" tvg-name="DZ | ECHOROUK NEWS" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/ECHOUROUK-NEWS.png/250px-ECHOUROUK-NEWS.png" group-title="ALGERIA |A| ",DZ | ECHOROUK NEWS
 intent://edge01.cdn.omxx.net:80/live/ar/dz/xx/echoruk_news/index.m3u8#Intent;scheme=http;type=video/*;package=com.example.sis;end
 #EXTINF:-1 tvg-id="" tvg-name="DZ | EL BILAD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/El_Bilad_%28journal%29.png/250px-El_Bilad_%28journal%29.png" group-title="ALGERIA |A| ",DZ | EL BILAD
