@@ -7,6 +7,9 @@ https://raw.githubusercontent.com/raid35/bein/main/4K.m3u
 #EXTINF:-1 tvg-id="" tvg-name="ALGERIA" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXl0VxgKj5P_YyoJ8limOdPwgVdJBH9fOn6h1JjTNDVQ&s=10",group-title="ALGERIA", ALGERIA
 https://raw.githubusercontent.com/raid35/Arab/main/ALGERIA.m3u
 
+#EXTINF:-1 tvg-id="" tvg-name="|VIP| FRANCE" tvg-logo="https://i.postimg.cc/YC20qHYs/canal.png ",group-title="|VIP| FRANCE", |VIP| FRANCE
+https://raw.githubusercontent.com/raid35/myCANAL/main/VIP_fr
+
 #EXTINF:-1 tvg-id="EYGEPT " tvg-name="STCtv EYGEPT " tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/ONE_264_Color.png" group-title="STCtv EYGEPT", STCtv EYGEPT
 https://raw.githubusercontent.com/raid35/Arab/main/EYGEPT
 
@@ -108,9 +111,6 @@ https://raw.githubusercontent.com/raid35/bein/main/MYHD.m3u
 
 #EXTINF:-1 tvg-id="" tvg-name="OSN BEIN Entertainment" tvg-logo="https://i.ibb.co/z2nRPPx/BEIN-ENTER.png",group-title="OSN BEIN Entertainment", OSN BEIN Entertainment
 https://raw.githubusercontent.com/raid35/Arab/main/novaler-Bein-Mov.m3u
-
-#EXTINF:-1 tvg-id="" tvg-name="|VIP| FRANCE" tvg-logo="https://i.postimg.cc/YC20qHYs/canal.png ",group-title="|VIP| FRANCE", |VIP| FRANCE
-https://raw.githubusercontent.com/raid35/myCANAL/main/VIP_fr
 
 #EXTINF:-1 tvg-id="" tvg-name="|FR| myCANAL_CINEMA" tvg-logo="https://i.postimg.cc/YC20qHYs/canal.png ",group-title="|FR| myCANAL_CINEMA", |FR| myCANAL_CINEMA
 https://raw.githubusercontent.com/raid35/myCANAL/main/myCANAL_CINEMA.m3u
