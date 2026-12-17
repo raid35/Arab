@@ -1,7 +1,7 @@
 #EXTINF:-1 tvg-id="" tvg-name="قرإن الكريم" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrugKiVmcCg-dwVYlfYEYNwIjmrBEAdHBsPmlC5Vqz5w&s=10",group-title="قرإن الكريم ",قرإن الكريم
 https://raw.githubusercontent.com/raid35/Arab/main/quran.m3u
 
-#EXTINF:-1 tvg-id="" tvg-name="المباشر لمباريات" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVTCmMu7aWMdwkRk6gWVvd4fOT73yq7su82t735HmuCA&s=10",group-title="المباشر كل رياضة",المباشر
+#EXTINF:-1 tvg-id="" tvg-name="المباشر " tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVTCmMu7aWMdwkRk6gWVvd4fOT73yq7su82t735HmuCA&s=10",group-title="المباشر ",المباشر
 https://raw.githubusercontent.com/sm-monirulislam/Upcoming-and-Live-Sports-Data/main/Sports_data.m3u
 
 #EXTINF:-1 tvg-id="MBC " tvg-name="4K " tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThVHWNa3Ga-G1lSR7d6IW1bkycE9M5rMRQ2V1hFt3PXjtfYhQsruUA0Vw-&s=10" group-title="4K", 4K
