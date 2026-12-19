@@ -43,7 +43,7 @@ https://raw.githubusercontent.com/raid35/bein/main/STARZPLAY_SPORT.m3u
 #EXTINF:-1 tvg-id="" tvg-name="|VIP| shahid SPORT" tvg-logo="http://tv.asc.vg/shahid.sport.png",group-title="|VIP| shahid SPORT", |VIP| shahid SPORT
 https://raw.githubusercontent.com/raid35/bein/main/shahid_SPORT.m3u
 
-#EXTINF:-1 tvg-id="" tvg-name="Thmanayh" tvg-logo="http://tv.asc.vg/shahid.sport.png",group-title="Thmanayh", Thmanayh
+#EXTINF:-1 tvg-id="" tvg-name="Thmanayh" tvg-logo="http://tv.asc.vg/shahid.sport.png",group-title=" |VIP| Thmanayh", |VIP| Thmanayh
 https://raw.githubusercontent.com/raid35/bein/main/thmanyah.m3u
 
 #EXTINF:-1 tvg-id="ALWAN" tvg-name="|VIP| USA" tvg-logo="https://www.pngmart.com/files/17/USA-Flag-Transparent-PNG.png",group-title="|VIP| USA",|VIP| USA
@@ -91,6 +91,9 @@ https://raw.githubusercontent.com/raid35/bein/main/bein_max.m3u
 #EXTINF:-1 tvg-id="" tvg-name="tod TV" tvg-logo="https://images.seeklogo.com/logo-png/45/1/tod-tv-logo-png_seeklogo-457286.png",group-title=" TOD TV", TOD TV SPORT
 https://raw.githubusercontent.com/raid35/bein/main/tod.m3u
 
+#EXTINF:-1 tvg-id="" tvg-name="|AP| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png",group-title="|AP| BEIN Sport", |AP| BEIN Sport
+https://raw.githubusercontent.com/raid35/bein/main/MYHD.m3u
+
 #EXTINF:-1 tvg-id="" tvg-name="|4K| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png", group-title="|4K| BEIN Sport", |4K| BEIN Sport
 https://raw.githubusercontent.com/raid35/bein/main/beink.m3u
 
@@ -108,9 +111,6 @@ https://raw.githubusercontent.com/raid35/bein/main/BEIN_SA.m3u
 
 #EXTINF:-1 tvg-id="" tvg-name="|G| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png",group-title="|G| BEIN Sport", |G| BEIN Sport
 https://raw.githubusercontent.com/raid35/bein/main/ostora.m3u
-
-#EXTINF:-1 tvg-id="" tvg-name="|AP| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png",group-title="|AP| BEIN Sport", |AP| BEIN Sport
-https://raw.githubusercontent.com/raid35/bein/main/MYHD.m3u
 
 #EXTINF:-1 tvg-id="" tvg-name="OSN BEIN Entertainment" tvg-logo="https://i.ibb.co/z2nRPPx/BEIN-ENTER.png",group-title="OSN BEIN Entertainment", OSN BEIN Entertainment
 https://raw.githubusercontent.com/raid35/Arab/main/novaler-Bein-Mov.m3u
