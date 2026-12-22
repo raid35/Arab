@@ -103,12 +103,6 @@ https://raw.githubusercontent.com/raid35/bein/main/bein_SS.m3u
 #EXTINF:-1 tvg-id="" tvg-name="|NM| BEIN Sport" tvg-logo="https://play-lh.googleusercontent.com/mUa4lDfw_Z_obhV2Zcueygw2fhZIad8qgGs1WV8nKleFSxNwVmmbx61qmwxMpsKVc4U=w240-h480-rw ",group-title="|NM| BEIN Sport",|NM| BEIN Sport
 https://raw.githubusercontent.com/raid35/bein/main/8k.m3u
 
-#EXTINF:-1 tvg-id="" tvg-name="|G| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png",group-title="|8K| BEIN Sport", |8K| BEIN Sport
-https://raw.githubusercontent.com/raid35/bein/main/BEIN_8.m3u
-
-#EXTINF:-1 tvg-id="" tvg-name="|SD| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png",group-title="|SD| BEIN Sport", |SD| BEIN Sport
-https://raw.githubusercontent.com/raid35/bein/main/BEIN_SA.m3u
-
 #EXTINF:-1 tvg-id="" tvg-name="|G| BEIN Sport" tvg-logo="https://i.postimg.cc/BZ8wkLzh/bein.png",group-title="|G| BEIN Sport", |G| BEIN Sport
 https://raw.githubusercontent.com/raid35/bein/main/ostora.m3u
 
