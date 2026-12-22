@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تشفير وترميز روابط البث</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111; color: #eee; margin: 0; padding: 24px; }
+    .box { max-width: 720px; margin: auto; background: #1b1b1b; padding: 20px; border-radius: 12px; }
+    input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; border-radius: 8px; border: 1px solid #333; background: #121212; color: #fff; }
+    button { background: #2563eb; border: none; cursor: pointer; font-weight: 700; }
+    .row { display: flex; gap: 10px; }
+    textarea { min-height: 90px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>تشفير الرابط محلياً (AES-GCM)</h2>
+    <input id="streamUrl" type="url" placeholder="ضع رابط البث مثل https://.../playlist.m3u8" />
+    <input id="secretKey" type="password" placeholder="مفتاح سري (اختياري لفك التشفير لاحقاً)" />
+    <div class="row">
+      <button id="encryptBtn" type="button">تشفير الرابط</button>
+      <button id="decryptBtn" type="button">فك التشفير</button>
+    </div>
+    <textarea id="output" placeholder="النتيجة المشفّرة أو الرابط بعد الفك..."></textarea>
+  </div>
+
+  <script>
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    const toB64Url = (buf) =>
+      btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    const fromB64Url = (str) => {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const bin = atob(b64);
+      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    };
+
+    async function deriveKey(secret, salt) {
+      const baseKey = await crypto.subtle.importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    document.getElementById("encryptBtn").onclick = async () => {
+      const url = document.getElementById("streamUrl").value.trim();
+      const secret = document.getElementById("secretKey").value || "default-local-key";
+      if (!url) return;
+
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(secret, salt);
+      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(url));
+
+      document.getElementById("output").value =
+        `v1.${toB64Url(salt)}.${toB64Url(iv)}.${toB64Url(cipher)}`;
+    };
+
+    document.getElementById("decryptBtn").onclick = async () => {
+      const payload = document.getElementById("output").value.trim();
+      const secret = document.getElementById("secretKey").value || "default-local-key";
+      const parts = payload.split(".");
+      if (parts.length !== 4 || parts[0] !== "v1") return;
+
+      const [, saltB64, ivB64, dataB64] = parts;
+      const key = await deriveKey(secret, fromB64Url(saltB64));
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: fromB64Url(ivB64) },
+        key,
+        fromB64Url(dataB64)
+      );
+      document.getElementById("output").value = dec.decode(plain);
+    };
+  </script>
+</body>
+</html>
