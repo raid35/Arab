@@ -27,7 +27,7 @@
       padding: 24px;
     }
     .box {
-      max-width: 780px;
+      max-width: 820px;
       margin: auto;
       background: var(--card);
       padding: 24px;
@@ -94,7 +94,7 @@
       flex-wrap: wrap;
     }
     button {
-      flex: 1 1 160px;
+      flex: 1 1 150px;
       margin-top: 0;
       background: var(--accent);
       border: none;
@@ -118,7 +118,7 @@
       margin-top: 14px;
     }
     textarea {
-      min-height: 120px;
+      min-height: 150px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       direction: ltr;
       text-align: left;
@@ -151,16 +151,16 @@
 <body>
   <div class="box">
     <div class="header">
-      <h2>تشفير وترميز روابط البث (AES-GCM)</h2>
+      <h2>تشفير وترميز روابط البث وملفات M3U (AES-GCM)</h2>
       <span class="badge">متوافق مع Siksa</span>
     </div>
 
-    <div class="notice">
-      <strong>تنبيه التوافق:</strong> الروابط المشفّرة بصيغة <code>enc://v1....</code> مخصّصة لمشغل <strong>Siksa</strong> فقط ولن تعمل في المشغلات الخارجية الأخرى (مثل VLC أو MX Player أو المتصفحات العادية) لأنها تتطلب فك التشفير المحلي وتمرير المفاتيح داخل التطبيق.
+    <div class="notice" id="envNotice">
+      <strong>تنبيه التوافق:</strong> الروابط المشفّرة بصيغة <code>enc://v1....</code> مخصّصة لمشغل <strong>Siksa</strong> فقط. لتشغيل WebCrypto (<code>AES-GCM</code>) في المتصفح، افتح الصفحة عبر <code>HTTPS</code> أو خادم محلي مثل <code>localhost</code> / <code>127.0.0.1</code> (وضع <code>file://</code> يمنع <code>crypto.subtle</code> في أغلب المتصفحات).
     </div>
 
     <label for="streamUrl">رابط البث (M3U8 / MPD / TS / مع ترويسات |)</label>
-    <input id="streamUrl" type="url" placeholder="https://example.com/live/stream.mpd" />
+    <input id="streamUrl" type="text" placeholder="https://example.com/live/stream.mpd|User-Agent=..." />
 
     <div class="grid-2">
       <div>
@@ -190,13 +190,20 @@
 
     <div class="row">
       <button id="encryptBtn" type="button">تشفير الرابط</button>
-      <button id="decryptBtn" type="button" class="secondary">فك التشفير</button>
+      <button id="decryptBtn" type="button" class="secondary">فك التشفير / فك M3U</button>
+      <button id="m3uFileBtn" type="button" class="secondary">تشفير ملف M3U</button>
       <button id="clearBtn" type="button" class="secondary">مسح</button>
     </div>
 
+    <input id="m3uFileInput" type="file" accept=".m3u,.m3u8,.txt" style="display:none" />
+
     <div class="output-wrap">
       <button id="copyBtn" type="button" class="copy-btn">نسخ</button>
-      <textarea id="output" placeholder="النتيجة المشفّرة (enc://v1...) أو الرابط بعد الفك..."></textarea>
+      <textarea id="output" placeholder="النتيجة المشفّرة (enc://v1...) أو ملف M3U بعد التشفير/الفك..."></textarea>
+    </div>
+
+    <div class="row">
+      <button id="downloadBtn" type="button" class="secondary">تحميل ملف M3U الناتج</button>
     </div>
 
     <div id="status" class="status"></div>
@@ -210,10 +217,19 @@
     const statusEl = document.getElementById("status");
     const outputEl = document.getElementById("output");
     const copyBtn = document.getElementById("copyBtn");
+    const m3uFileInput = document.getElementById("m3uFileInput");
 
     function setStatus(msg, type = "") {
       statusEl.textContent = msg;
       statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    function hasWebCrypto() {
+      return Boolean(window.crypto && window.crypto.subtle);
+    }
+
+    if (!hasWebCrypto()) {
+      setStatus("تنبيه: المتصفح الحالي لا يفعّل crypto.subtle (غالباً بسبب file://). شغّل الصفحة عبر localhost أو HTTPS.", "err");
     }
 
     const toB64Url = (buf) =>
@@ -227,6 +243,9 @@
     };
 
     async function deriveKey(secret, salt) {
+      if (!hasWebCrypto()) {
+        throw new Error("crypto.subtle غير متاح في هذا السياق");
+      }
       const baseKey = await crypto.subtle.importKey(
         "raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]
       );
@@ -239,10 +258,34 @@
       );
     }
 
+    async function encryptUrlValue(url, secret) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(secret, salt);
+      const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(url));
+      return `v1.${toB64Url(salt)}.${toB64Url(iv)}.${toB64Url(cipher)}`;
+    }
+
     function extractPayload(raw) {
       const trimmed = raw.trim();
       const match = trimmed.match(/(?:enc:\/\/)?(v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
       return match ? match[1] : trimmed.replace(/^enc:\/\//i, "");
+    }
+
+    async function decryptPayload(payload, secret) {
+      const clean = extractPayload(payload);
+      const parts = clean.split(".");
+      if (parts.length !== 4 || parts[0] !== "v1") {
+        throw new Error("صيغة التشفير غير صالحة");
+      }
+      const [, saltB64, ivB64, dataB64] = parts;
+      const key = await deriveKey(secret, fromB64Url(saltB64));
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: fromB64Url(ivB64) },
+        key,
+        fromB64Url(dataB64)
+      );
+      return dec.decode(plain);
     }
 
     document.getElementById("encryptBtn").onclick = async () => {
@@ -258,11 +301,7 @@
       }
 
       try {
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const key = await deriveKey(secret, salt);
-        const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(url));
-        const v1 = `v1.${toB64Url(salt)}.${toB64Url(iv)}.${toB64Url(cipher)}`;
+        const v1 = await encryptUrlValue(url, secret);
         const encUrl = `enc://${v1}`;
 
         if (format === "raw_v1") {
@@ -270,7 +309,7 @@
         } else if (format === "m3u_entry") {
           const lines = [`#EXTINF:-1,${channelName}`];
           if (clearKey) {
-            lines.push(`#KODIPROP:inputstream.adaptive.license_type=clearkey`);
+            lines.push("#KODIPROP:inputstream.adaptive.license_type=clearkey");
             lines.push(`#KODIPROP:inputstream.adaptive.license_key=${clearKey}`);
           }
           lines.push(encUrl);
@@ -286,27 +325,86 @@
     };
 
     document.getElementById("decryptBtn").onclick = async () => {
-      const payload = extractPayload(outputEl.value || document.getElementById("streamUrl").value);
+      const rawInput = outputEl.value.trim() || document.getElementById("streamUrl").value.trim();
       const secret = document.getElementById("secretKey").value || DEFAULT_SECRET;
-      const parts = payload.split(".");
-      if (parts.length !== 4 || parts[0] !== "v1") {
-        setStatus("صيغة التشفير غير صالحة (المطلوب v1.salt.iv.cipher).", "err");
+
+      if (!rawInput) {
+        setStatus("أدخل رابطاً مشفراً أو محتوى M3U أولاً.", "err");
         return;
       }
 
       try {
-        const [, saltB64, ivB64, dataB64] = parts;
-        const key = await deriveKey(secret, fromB64Url(saltB64));
-        const plain = await crypto.subtle.decrypt(
-          { name: "AES-GCM", iv: fromB64Url(ivB64) },
-          key,
-          fromB64Url(dataB64)
-        );
-        outputEl.value = dec.decode(plain);
+        if (rawInput.includes("\n") && rawInput.includes("enc://v1.")) {
+          const lines = rawInput.split(/\r?\n/);
+          const out = [];
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith("enc://v1.")) {
+              out.push(await decryptPayload(trimmed, secret));
+            } else {
+              out.push(line);
+            }
+          }
+          outputEl.value = out.join("\n");
+          setStatus("تم فك تشفير روابط ملف M3U بنجاح.", "ok");
+          return;
+        }
+
+        outputEl.value = await decryptPayload(rawInput, secret);
         setStatus("تم فك التشفير بنجاح.", "ok");
-      } catch {
-        setStatus("تعذر فك التشفير — تحقق من المفتاح السري أو سلامة النص.", "err");
+      } catch (err) {
+        setStatus("تعذر فك التشفير — تحقق من المفتاح السري أو بيئة HTTPS/localhost.", "err");
       }
+    };
+
+    document.getElementById("m3uFileBtn").onclick = () => m3uFileInput.click();
+
+    m3uFileInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const secret = document.getElementById("secretKey").value || DEFAULT_SECRET;
+      try {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/);
+        const result = [];
+        let count = 0;
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith("#")) {
+            result.push(line);
+          } else if (trimmed.startsWith("enc://v1.")) {
+            result.push(trimmed);
+          } else {
+            const v1 = await encryptUrlValue(trimmed, secret);
+            result.push(`enc://${v1}`);
+            count++;
+          }
+        }
+
+        outputEl.value = result.join("\n");
+        setStatus(`تم تشفير ${count} رابطاً داخل الملف بنجاح.`, "ok");
+      } catch (err) {
+        setStatus("فشل تشفير الملف: " + (err?.message || err), "err");
+      } finally {
+        m3uFileInput.value = "";
+      }
+    };
+
+    document.getElementById("downloadBtn").onclick = () => {
+      const content = outputEl.value.trim();
+      if (!content) {
+        setStatus("لا يوجد محتوى لتحميله.", "err");
+        return;
+      }
+      const blob = new Blob([content], { type: "audio/x-mpegurl;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "siksa-encrypted.m3u";
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("تم تحميل siksa-encrypted.m3u.", "ok");
     };
 
     copyBtn.onclick = async () => {
