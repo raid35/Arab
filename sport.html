@@ -1,142 +1,350 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Siksa TV Pro - Vivid Colors</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.15.9/shaka-player.ui.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.15.9/controls.min.css" rel="stylesheet">
-    <style>
-        body, html { margin: 0; padding: 0; background: #000; width: 100%; height: 100%; overflow: hidden; }
-        .shaka-video-container { width: 100%; height: 100%; }
-
-        /* --- محرك معالجة الألوان (هنا السحر) --- */
-        video { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: contain;
-            /* زيادة التباين والتشبع والحدة لتحاكي جودة الهاتف */
-            filter: contrast(1.1) saturate(1.2) brightness(1.05);
-            /* تحسين جودة الحواف (الحدة) */
-            image-rendering: -webkit-optimize-contrast;
-            image-rendering: crisp-edges;
-        }
-
-        /* تنسيق خاص لدائرة التحميل */
-        .shaka-spinner-container {
-            width: 100% !important; height: 100% !important;
-            display: flex; justify-content: center; align-items: center;
-        }
-        .shaka-spinner {
-            width: 75px !important; height: 75px !important;
-            border-width: 6px !important;
-            border-top-color: #ff6b35 !important;
-        }
-        
-        /* جعل شريط التحكم مريح للعين في التلفاز */
-        .shaka-bottom-controls { direction: ltr; padding-bottom: 20px; }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تشفير وترميز روابط البث — Siksa</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --field: #0d121c;
+      --border: #253147;
+      --text: #eef2f7;
+      --muted: #9aa7bd;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #162033, var(--bg) 60%);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .box {
+      max-width: 780px;
+      margin: auto;
+      background: var(--card);
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0; font-size: 1.25rem; }
+    .badge {
+      font-size: .78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, .18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, .35);
+      white-space: nowrap;
+    }
+    .notice {
+      background: rgba(245, 158, 11, .1);
+      border: 1px solid rgba(245, 158, 11, .35);
+      color: #fcd34d;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: .9rem;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: .86rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    input, textarea, select, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      font-size: .95rem;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #60a5fa;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1 1 160px;
+      margin-top: 0;
+      background: var(--accent);
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .12s ease, background .15s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: scale(.98); }
+    button.secondary {
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover { background: #273549; }
+    button.copied {
+      background: var(--ok) !important;
+      color: #fff;
+    }
+    .output-wrap {
+      position: relative;
+      margin-top: 14px;
+    }
+    textarea {
+      min-height: 120px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+      padding-top: 44px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      left: 10px;
+      width: auto;
+      flex: none;
+      padding: 6px 14px;
+      font-size: .82rem;
+      border-radius: 8px;
+      background: #2563eb;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: .86rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status.ok { color: #4ade80; }
+    .status.err { color: #f87171; }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-
-    <div data-shaka-player-container class="shaka-video-container">
-        <video id="dash-video" data-shaka-player autoplay crossorigin="anonymous" playsinline></video>
+  <div class="box">
+    <div class="header">
+      <h2>تشفير وترميز روابط البث (AES-GCM)</h2>
+      <span class="badge">متوافق مع Siksa</span>
     </div>
 
-    <script>
-        const channelList = {
-            "sport1": {
-                url: "https://dash2.antik.sk/stream/nvidia_sport_1/playlist_cenc.mpd",
-                kid: "11223344556677889900112233445566",
-                key: "4b80724d0ef86bcb2c21f7999d67739d"
-            },
-            "sport2": {
-                url: "https://dash2.antik.sk/stream/nvidia_sport2/playlist_cenc.mpd",
-                kid: "11223344556677889900112233445566",
-                key: "4b80724d0ef86bcb2c21f7999d67739d"
-            },
-            "ADS1": {
-                url: "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv/abudhabi_sports_1/abudhabi_sports_1_dash_enc/index.mpd",
-                kid: "e78769d87a41e15036a4fb8bfdf1371e",
-                key: "37be0375dc9fe544c3c6de6a105f7c0a"
-            },
-            "as_premium4": {
-                url: "https://webtvstream.bhtelecom.ba/hls15/as_premium4.mpd?n=",
-                kid: "c18b6aa739be4c0b774605fcfb5d6b68",
-                key: "e41c3a6f7532b2e3a828d9580124c89d"
-            },
-            "el_heddaf": {
-                url: "http://edge01.cdn.omxx.net:80/live/ar/dz/xx/el_heddaf/index.m3u8"
-            }
-        };
+    <div class="notice">
+      <strong>تنبيه التوافق:</strong> الروابط المشفّرة بصيغة <code>enc://v1....</code> مخصّصة لمشغل <strong>Siksa</strong> فقط ولن تعمل في المشغلات الخارجية الأخرى (مثل VLC أو MX Player أو المتصفحات العادية) لأنها تتطلب فك التشفير المحلي وتمرير المفاتيح داخل التطبيق.
+    </div>
 
-        function applyAudioSettings(video, player) {
-            video.muted = false;
-            video.defaultMuted = false;
-            video.volume = 1.0;
+    <label for="streamUrl">رابط البث (M3U8 / MPD / TS / مع ترويسات |)</label>
+    <input id="streamUrl" type="url" placeholder="https://example.com/live/stream.mpd" />
 
-            const audioTracks = player.getAudioTracks();
-            if (audioTracks && audioTracks.length > 0) {
-                const selectedTrack = audioTracks.find(track => track.active) || audioTracks[0];
-                if (selectedTrack && !selectedTrack.active) {
-                    player.selectAudioTrack(selectedTrack);
-                }
-            }
+    <div class="grid-2">
+      <div>
+        <label for="secretKey">المفتاح السري (الافتراضي: default-local-key)</label>
+        <input id="secretKey" type="password" placeholder="اتركه فارغاً لمطابقة Siksa" />
+      </div>
+      <div>
+        <label for="outputFormat">صيغة الإخراج</label>
+        <select id="outputFormat">
+          <option value="enc_v1">رابط مشفّر لـ Siksa (enc://v1...)</option>
+          <option value="raw_v1">حمولة خام (v1...)</option>
+          <option value="m3u_entry">إدخال M3U جاهز + ClearKey</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="clearKey">مفتاح ClearKey (اختياري — kid:key)</label>
+        <input id="clearKey" type="text" placeholder="7995c724a13748ed970840a8ab5bb9b3:67bdaf1e2175b9ff682fcdf0e2354b1e" />
+      </div>
+      <div>
+        <label for="channelName">اسم القناة (لإدخال M3U)</label>
+        <input id="channelName" type="text" placeholder="قناة مشفّرة" />
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="encryptBtn" type="button">تشفير الرابط</button>
+      <button id="decryptBtn" type="button" class="secondary">فك التشفير</button>
+      <button id="clearBtn" type="button" class="secondary">مسح</button>
+    </div>
+
+    <div class="output-wrap">
+      <button id="copyBtn" type="button" class="copy-btn">نسخ</button>
+      <textarea id="output" placeholder="النتيجة المشفّرة (enc://v1...) أو الرابط بعد الفك..."></textarea>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    const DEFAULT_SECRET = "default-local-key";
+
+    const statusEl = document.getElementById("status");
+    const outputEl = document.getElementById("output");
+    const copyBtn = document.getElementById("copyBtn");
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (type ? " " + type : "");
+    }
+
+    const toB64Url = (buf) =>
+      btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    const fromB64Url = (str) => {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const bin = atob(b64);
+      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    };
+
+    async function deriveKey(secret, salt) {
+      const baseKey = await crypto.subtle.importKey(
+        "raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    function extractPayload(raw) {
+      const trimmed = raw.trim();
+      const match = trimmed.match(/(?:enc:\/\/)?(v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/);
+      return match ? match[1] : trimmed.replace(/^enc:\/\//i, "");
+    }
+
+    document.getElementById("encryptBtn").onclick = async () => {
+      const url = document.getElementById("streamUrl").value.trim();
+      const secret = document.getElementById("secretKey").value || DEFAULT_SECRET;
+      const format = document.getElementById("outputFormat").value;
+      const clearKey = document.getElementById("clearKey").value.trim();
+      const channelName = document.getElementById("channelName").value.trim() || "Encrypted Channel";
+
+      if (!url) {
+        setStatus("يرجى إدخال رابط البث أولاً.", "err");
+        return;
+      }
+
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(secret, salt);
+        const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(url));
+        const v1 = `v1.${toB64Url(salt)}.${toB64Url(iv)}.${toB64Url(cipher)}`;
+        const encUrl = `enc://${v1}`;
+
+        if (format === "raw_v1") {
+          outputEl.value = v1;
+        } else if (format === "m3u_entry") {
+          const lines = [`#EXTINF:-1,${channelName}`];
+          if (clearKey) {
+            lines.push(`#KODIPROP:inputstream.adaptive.license_type=clearkey`);
+            lines.push(`#KODIPROP:inputstream.adaptive.license_key=${clearKey}`);
+          }
+          lines.push(encUrl);
+          outputEl.value = lines.join("\n");
+        } else {
+          outputEl.value = encUrl;
         }
 
-        async function initPlayer() {
-            const video = document.getElementById('dash-video');
-            const ui = video['ui'];
-            const controls = ui.getControls();
-            const player = controls.getPlayer();
+        setStatus("تم التشفير بنجاح — متوافق مع Siksa فقط.", "ok");
+      } catch (err) {
+        setStatus("فشل التشفير: " + (err?.message || err), "err");
+      }
+    };
 
-            const params = new URLSearchParams(window.location.search);
-            const channelId = params.get('id') || "el_heddaf";
-            const channel = channelList[channelId];
+    document.getElementById("decryptBtn").onclick = async () => {
+      const payload = extractPayload(outputEl.value || document.getElementById("streamUrl").value);
+      const secret = document.getElementById("secretKey").value || DEFAULT_SECRET;
+      const parts = payload.split(".");
+      if (parts.length !== 4 || parts[0] !== "v1") {
+        setStatus("صيغة التشفير غير صالحة (المطلوب v1.salt.iv.cipher).", "err");
+        return;
+      }
 
-            if (!channel) return;
+      try {
+        const [, saltB64, ivB64, dataB64] = parts;
+        const key = await deriveKey(secret, fromB64Url(saltB64));
+        const plain = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: fromB64Url(ivB64) },
+          key,
+          fromB64Url(dataB64)
+        );
+        outputEl.value = dec.decode(plain);
+        setStatus("تم فك التشفير بنجاح.", "ok");
+      } catch {
+        setStatus("تعذر فك التشفير — تحقق من المفتاح السري أو سلامة النص.", "err");
+      }
+    };
 
-            video.muted = false;
-            video.volume = 1.0;
+    copyBtn.onclick = async () => {
+      const text = outputEl.value.trim();
+      if (!text) {
+        setStatus("لا يوجد نص لنسخه.", "err");
+        return;
+      }
 
-            // فلتر تخطي حماية السيرفر
-            player.getNetworkingEngine().registerRequestFilter(function(type, request) {
-                request.headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-            });
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        outputEl.focus();
+        outputEl.select();
+        copied = document.execCommand("copy");
+      }
 
-            const playerConfig = {
-                abr: { enabled: true, switchInterval: 1 },
-                streaming: {
-                    bufferingGoal: 45,
-                    rebufferingGoal: 2,
-                    lowLatencyEnabled: true
-                }
-            };
+      if (copied) {
+        copyBtn.textContent = "تم النسخ ✓";
+        copyBtn.classList.add("copied");
+        setStatus("تم نسخ النتيجة إلى الحافظة.", "ok");
+        setTimeout(() => {
+          copyBtn.textContent = "نسخ";
+          copyBtn.classList.remove("copied");
+        }, 1600);
+      } else {
+        setStatus("تعذر النسخ التلقائي — انسخ النص يدوياً.", "err");
+      }
+    };
 
-            if (channel.kid && channel.key) {
-                playerConfig.drm = {
-                    clearKeys: {
-                        [channel.kid]: channel.key
-                    }
-                };
-            }
-
-            player.configure(playerConfig);
-
-            player.addEventListener('trackschanged', () => {
-                applyAudioSettings(video, player);
-            });
-
-            try {
-                await player.load(channel.url);
-                applyAudioSettings(video, player);
-                await video.play().catch(() => {});
-            } catch (e) {
-                console.error('Load Error:', e);
-            }
-        }
-
-        document.addEventListener('shaka-ui-loaded', initPlayer);
-    </script>
+    document.getElementById("clearBtn").onclick = () => {
+      document.getElementById("streamUrl").value = "";
+      document.getElementById("clearKey").value = "";
+      outputEl.value = "";
+      setStatus("");
+    };
+  </script>
 </body>
 </html>
