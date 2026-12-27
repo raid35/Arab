@@ -123,6 +123,3 @@ https://raw.githubusercontent.com/raid35/Arab/main/NEWS
 
 #EXTINF:-1 tvg-id="" tvg-name=ا"S" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVTCmMu7aWMdwkRk6gWVvd4fOT73yq7su82t735HmuCA&s=10",group-title="S,S
 https://raw.githubusercontent.com/buhtigd1/STV/main/stv.m3u
-
-#EXTINF:-1 tvg-id="osnyahalaae" tvg-name="AR+ | OSN Ya HALA " tvg-logo="https://content.osn.com/logo/channel/cropped/OYH.png" group-title="ARABIC+",AR+ | OSN Ya HALA
-http://dhplus21.vip:80/get.php?username=65292718504morhafff727sa&password=12704630583162&type=m3u_plus
