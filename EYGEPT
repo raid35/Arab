@@ -1,4 +1,4 @@
-#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS_264_Color.png" group-title="STC TV ©",STCtv Nile Drama 
+#EXTINF:-1 tvg-logo="https://www.maspero.eg/images/live_channels_logos/1695198248.jpg" group-title="STC TV ©",STCtv Nile Drama 
 http://185.9.2.18/chid_352/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS_264_Color.png" group-title="STC TV ©",STCtv MBC MASR 1 
 #KODIPROP:inputstream.adaptive.license_type=clearkey
