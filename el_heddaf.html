@@ -1,15 +1,379 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Auto Launch Stream</title>
-<script>
-  window.addEventListener("DOMContentLoaded", function () {
-    // يرسل رابط البث أو intent مباشرة تلقائياً دون ضغط أي زر
-    window.location.href = "intent://edge01.cdn.omxx.net:80/live/ar/dz/xx/el_heddaf/index.m3u8#Intent;scheme=http;type=video/*;package=com.example.sis;end";
-  });
-</script>
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Drama Live">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Drama Live">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Drama Live</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Cache Control (best-effort; the authoritative no-cache lives in the
+       server headers — see the .htaccess note at the bottom of this file) -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <style>
+    /* ============================================
+       LOADING SCREEN STYLES
+       Match these colors with your Flutter app
+       ============================================ */
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Loading container - matches your app background */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+
+      /* ========================================
+         CUSTOMIZE THESE TO MATCH YOUR APP:
+         Option 1: Solid color
+         Option 2: Gradient
+         Option 3: Background image
+         ======================================== */
+
+      /* Option 1: Solid dark color */
+      /* background-color: #1a1a2e; */
+
+      /* Option 2: Gradient */
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+
+      /* Option 3: Background image (uncomment and set your image path) */
+      /* background-image: url('assets/images/background.png');
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat; */
+    }
+
+    /* Logo */
+    #loading-logo {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 30px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* App name */
+    #loading-title {
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    /* Version label - sits under the title.
+       Populated at runtime from the APP_VERSION constant
+       (which deploy.sh keeps in sync with app_version.dart). */
+    #loading-version {
+      color: rgba(255, 255, 255, 0.6);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      font-size: 13px;
+      margin-bottom: 40px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Loading spinner container */
+    .spinner-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Custom spinner - Ring style.
+       Single source of "we're loading" feedback — the determinate-looking
+       progress bar that used to live below was removed because it animated
+       on a fixed 2s loop with no connection to actual boot progress, which
+       made it actively misleading. The spinner is honestly indeterminate. */
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-top: 4px solid #e94560;  /* Your accent color */
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    /* Loading text */
+    #loading-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      font-size: 14px;
+      margin-top: 20px;
+      animation: fadeInOut 2s ease-in-out infinite;
+    }
+
+    /* Animations */
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Fade out animation */
+    .fade-out {
+      animation: fadeOut 0.3s ease-out forwards;
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; visibility: hidden; }
+    }
+  </style>
+
+  <script>
+    // ===========================================
+    // VERSION - Updated automatically by deploy.sh
+    // ===========================================
+    // NOTE: `serviceWorkerVersion` is no longer read by the Flutter loader — the
+    // loader now lives in flutter_bootstrap.js and uses the
+    // "3710652141" build token instead. The const is kept
+    // only so deploy.sh's existing sed/verify steps keep working unchanged.
+    const serviceWorkerVersion = '13.0.3.241';
+    const APP_VERSION = "13.0.3.241";
+
+    // ===========================================
+    // UPDATE MANAGEMENT (deploy-safe, 2026-08 rework)
+    // ===========================================
+    // The previous updater deleted every Cache-Storage cache whose NAME didn't
+    // contain APP_VERSION. Flutter's service-worker caches are named
+    // 'flutter-app-cache' / 'flutter-app-manifest' / 'flutter-temp-cache' — no
+    // version in the name — so they were nuked on EVERY update while the OLD
+    // service worker was still controlling the page. Its fetch handler then
+    // rejected mid-flight ("A ServiceWorker intercepted the request and
+    // encountered an unexpected error") and main.dart.js failed to load:
+    // every user's first load after a deploy broke once.
+    //
+    // The Flutter service worker migrates its own caches (the new worker
+    // installs into a temp cache, activates, deletes the old caches itself),
+    // so this page must NEVER touch the Cache Storage API. What it does now:
+    //   1. nudge the SW registration to fetch the new flutter_service_worker.js,
+    //   2. activate a waiting worker with the literal message 'skipWaiting'
+    //      (the string the stock Flutter SW actually listens for — the old
+    //      {type:'SKIP_WAITING'} object was silently ignored),
+    //   3. reload ONCE when the new worker takes control (controllerchange) —
+    //      necessary because the old SW strips ?v= when matching its cache and
+    //      would otherwise keep serving the OLD main.dart.js to the new shell.
+    // A sessionStorage guard keyed by APP_VERSION makes the reload loop-proof.
+
+    (function updateGuard() {
+      'use strict';
+      var RELOAD_KEY = 'dl-reloaded-for';
+
+      function log(m) { console.log('[Update] ' + m); }
+
+      // One reload per APP_VERSION — never a loop, even if a proxy/CDN keeps
+      // serving a stale shell after the reload.
+      function reloadOnce() {
+        try {
+          if (sessionStorage.getItem(RELOAD_KEY) === APP_VERSION) {
+            log('Already reloaded for ' + APP_VERSION + ' — not looping.');
+            return;
+          }
+          sessionStorage.setItem(RELOAD_KEY, APP_VERSION);
+        } catch (e) {}
+        log('New service worker active — reloading once.');
+        window.location.reload();
+      }
+
+      // Record the version transition (kept for the console trail / QA BK-01).
+      try {
+        var stored = localStorage.getItem('drama_live_version');
+        if (stored && stored !== APP_VERSION) {
+          log('New version detected: ' + stored + ' -> ' + APP_VERSION);
+        }
+        localStorage.setItem('drama_live_version', APP_VERSION);
+      } catch (e) {}
+
+      if (!('serviceWorker' in navigator)) return;
+
+      // ALWAYS armed (not only on a version change): whenever a new worker
+      // takes control mid-session — whether our nudge below triggered it or
+      // Flutter's own update flow did — reload once so the shell and the
+      // SW-served resources can never stay mixed old/new.
+      navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) {
+          function poke() {
+            if (reg.waiting) {
+              try { reg.waiting.postMessage('skipWaiting'); } catch (e) {}
+            }
+          }
+          // Check for a new flutter_service_worker.js right now…
+          reg.update().catch(function () {});
+          // …activate one that is already waiting from a previous visit…
+          poke();
+          // …and activate the one being installed as soon as it finishes.
+          reg.addEventListener('updatefound', function () {
+            var w = reg.installing;
+            if (!w) return;
+            w.addEventListener('statechange', function () {
+              if (w.state === 'installed') poke();
+            });
+          });
+        });
+      }).catch(function () {});
+    })();
+
+    // ===========================================
+    // LOADING SCREEN MANAGEMENT
+    // ===========================================
+
+    const loadingMessages = [
+      'Loading...',
+      'Preparing your experience...',
+      'Almost there...',
+      'Starting app...'
+    ];
+    let messageIndex = 0;
+
+    function updateLoadingText() {
+      const textElement = document.getElementById('loading-text');
+      if (textElement) {
+        textElement.textContent = loadingMessages[messageIndex];
+        messageIndex = (messageIndex + 1) % loadingMessages.length;
+      }
+    }
+
+    setInterval(updateLoadingText, 2000);
+
+    function hideLoadingScreen() {
+      const loadingScreen = document.getElementById('loading-screen');
+      if (loadingScreen) {
+        loadingScreen.classList.add('fade-out');
+        setTimeout(() => {
+          loadingScreen.remove();
+        }, 300);
+      }
+    }
+  </script>
+
+  <!-- Flutter JS is now injected by flutter_bootstrap.js via the (()=>{var L=()=>navigator.vendor==="Google Inc."||navigator.agent==="Edg/",W=()=>typeof ImageDecoder>"u"?!1:L(),E=()=>typeof Intl.v8BreakIterator<"u"&&typeof Intl.Segmenter<"u",P=()=>{let s=[0,97,115,109,1,0,0,0,1,5,1,95,1,120,0];return WebAssembly.validate(new Uint8Array(s))},p={hasImageCodecs:W(),hasChromiumBreakIterators:E(),supportsWasmGC:P(),crossOriginIsolated:window.crossOriginIsolated};function u(...s){return new URL(S(...s),document.baseURI).toString()}function S(...s){return s.filter(t=>!!t).map((t,i)=>i===0?_(t):j(_(t))).filter(t=>t.length).join("/")}function j(s){let t=0;for(;t<s.length&&s.charAt(t)==="/";)t++;return s.substring(t)}function _(s){let t=s.length;for(;t>0&&s.charAt(t-1)==="/";)t--;return s.substring(0,t)}function b(s,t){return s.canvasKitBaseUrl?s.canvasKitBaseUrl:t.engineRevision&&!t.useLocalCanvasKit?S("https://www.gstatic.com/flutter-canvaskit",t.engineRevision):"canvaskit"}var h=class{constructor(){this._scriptLoaded=!1}setTrustedTypesPolicy(t){this._ttPolicy=t}async loadEntrypoint(t){let{entrypointUrl:i=u("main.dart.js?v=13.0.3.241"),onEntrypointLoaded:r,nonce:e}=t||{};return this._loadJSEntrypoint(i,r,e)}async load(t,i,r,e,n){n??=o=>{o.initializeEngine(r).then(l=>l.runApp())};let{entryPointBaseUrl:a}=r;if(t.compileTarget==="dart2wasm")return this._loadWasmEntrypoint(t,i,a,n);{let o=t.mainJsPath??"main.dart.js?v=13.0.3.241",l=u(a,o);return this._loadJSEntrypoint(l,n,e)}}didCreateEngineInitializer(t){typeof this._didCreateEngineInitializerResolve=="function"&&(this._didCreateEngineInitializerResolve(t),this._didCreateEngineInitializerResolve=null,delete _flutter.loader.didCreateEngineInitializer),typeof this._onEntrypointLoaded=="function"&&this._onEntrypointLoaded(t)}_loadJSEntrypoint(t,i,r){let e=typeof i=="function";if(!this._scriptLoaded){this._scriptLoaded=!0;let n=this._createScriptTag(t,r);if(e)console.debug("Injecting <script> tag. Using callback."),this._onEntrypointLoaded=i,document.head.append(n);else return new Promise((a,o)=>{console.debug("Injecting <script> tag. Using Promises. Use the callback approach instead!"),this._didCreateEngineInitializerResolve=a,n.addEventListener("error",o),document.head.append(n)})}}async _loadWasmEntrypoint(t,i,r,e){if(!this._scriptLoaded){this._scriptLoaded=!0,this._onEntrypointLoaded=e;let{mainWasmPath:n,jsSupportRuntimePath:a}=t,o=u(r,n),l=u(r,a);this._ttPolicy!=null&&(l=this._ttPolicy.createScriptURL(l));let m=WebAssembly.compileStreaming(fetch(o)),c=await import(l),w;t.renderer==="skwasm"?w=(async()=>{let d=await i.skwasm;return window._flutter_skwasmInstance=d,{skwasm:d.wasmExports,skwasmWrapper:d,ffi:{memory:d.wasmMemory}}})():w={};let f=await c.instantiate(m,w);await c.invoke(f)}}_createScriptTag(t,i){let r=document.createElement("script");r.type="application/javascript",i&&(r.nonce=i);let e=t;return this._ttPolicy!=null&&(e=this._ttPolicy.createScriptURL(t)),r.src=e,r}};async function T(s,t,i){if(t<0)return s;let r,e=new Promise((n,a)=>{r=setTimeout(()=>{a(new Error(`${i} took more than ${t}ms to resolve. Moving on.`,{cause:T}))},t)});return Promise.race([s,e]).finally(()=>{clearTimeout(r)})}var v=class{setTrustedTypesPolicy(t){this._ttPolicy=t}loadServiceWorker(t){if(!t)return console.debug("Null serviceWorker configuration. Skipping."),Promise.resolve();if(!("serviceWorker"in navigator)){let o="Service Worker API unavailable.";return window.isSecureContext||(o+=`
+The current context is NOT secure.`,o+=`
+Read more: https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts`),Promise.reject(new Error(o))}let{serviceWorkerVersion:i,serviceWorkerUrl:r=u(`flutter_service_worker.js?v=${i}`),timeoutMillis:e=4e3}=t,n=r;this._ttPolicy!=null&&(n=this._ttPolicy.createScriptURL(n));let a=navigator.serviceWorker.register(n).then(o=>this._getNewServiceWorker(o,i)).then(this._waitForServiceWorkerActivation);return T(a,e,"prepareServiceWorker")}async _getNewServiceWorker(t,i){if(!t.active&&(t.installing||t.waiting))return console.debug("Installing/Activating first service worker."),t.installing||t.waiting;if(t.active.scriptURL.endsWith(i))return console.debug("Loading from existing service worker."),t.active;{let r=await t.update();return console.debug("Updating service worker."),r.installing||r.waiting||r.active}}async _waitForServiceWorkerActivation(t){if(!t||t.state==="activated")if(t){console.debug("Service worker already active.");return}else throw new Error("Cannot activate a null service worker!");return new Promise((i,r)=>{t.addEventListener("statechange",()=>{t.state==="activated"&&(console.debug("Activated new service worker."),i())})})}};var y=class{constructor(t,i="flutter-js"){let r=t||[/\.js$/,/\.mjs$/];window.trustedTypes&&(this.policy=trustedTypes.createPolicy(i,{createScriptURL:function(e){if(e.startsWith("blob:"))return e;let n=new URL(e,window.location),a=n.pathname.split("/").pop();if(r.some(l=>l.test(a)))return n.toString();console.error("URL rejected by TrustedTypes policy",i,":",e,"(download prevented)")}}))}};var g=s=>{let t=WebAssembly.compileStreaming(fetch(s));return(i,r)=>((async()=>{let e=await t,n=await WebAssembly.instantiate(e,i);r(n,e)})(),{})};var I=(s,t,i,r)=>(window.flutterCanvasKitLoaded=(async()=>{if(window.flutterCanvasKit)return window.flutterCanvasKit;let e=i.hasChromiumBreakIterators&&i.hasImageCodecs;if(!e&&t.canvasKitVariant=="chromium")throw"Chromium CanvasKit variant specifically requested, but unsupported in this browser";let n=e&&t.canvasKitVariant!=="full",a=r;n&&(a=u(a,"chromium"));let o=u(a,"canvaskit.js?v=13.0.3.241");s.flutterTT.policy&&(o=s.flutterTT.policy.createScriptURL(o));let l=g(u(a,"canvaskit.wasm")),m=await import(o);return window.flutterCanvasKit=await m.default({instantiateWasm:l}),window.flutterCanvasKit})(),window.flutterCanvasKitLoaded);var U=async(s,t,i,r)=>{let e=u(r,"skwasm.js?v=13.0.3.241"),n=e;s.flutterTT.policy&&(n=s.flutterTT.policy.createScriptURL(n));let a=g(u(r,"skwasm.wasm"));return await(await import(n)).default({instantiateWasm:a,locateFile:(l,m)=>{let c=m+l;return c.endsWith(".worker.js?v=13.0.3.241")?URL.createObjectURL(new Blob([`importScripts('${c}');`],{type:"application/javascript"})):c},mainScriptUrlOrBlob:e})};var k=class{async loadEntrypoint(t){let{serviceWorker:i,...r}=t||{},e=new y,n=new v;n.setTrustedTypesPolicy(e.policy),await n.loadServiceWorker(i).catch(o=>{console.warn("Exception while loading service worker:",o)});let a=new h;return a.setTrustedTypesPolicy(e.policy),this.didCreateEngineInitializer=a.didCreateEngineInitializer.bind(a),a.loadEntrypoint(r)}async load({serviceWorkerSettings:t,onEntrypointLoaded:i,nonce:r,config:e}={}){e??={};let n=_flutter.buildConfig;if(!n)throw"FlutterLoader.load requires _flutter.buildConfig to be set";let a=d=>{switch(d){case"skwasm":return p.crossOriginIsolated&&p.hasChromiumBreakIterators&&p.hasImageCodecs&&p.supportsWasmGC;default:return!0}},o=(d,C)=>{switch(d.renderer){case"auto":return C=="canvaskit"||C=="html";default:return d.renderer==C}},l=d=>d.compileTarget==="dart2wasm"&&!p.supportsWasmGC||e.renderer&&!o(d,e.renderer)?!1:a(d.renderer),m=n.builds.find(l);if(!m)throw"FlutterLoader could not find a build compatible with configuration and environment.";let c={};c.flutterTT=new y,t&&(c.serviceWorkerLoader=new v,c.serviceWorkerLoader.setTrustedTypesPolicy(c.flutterTT.policy),await c.serviceWorkerLoader.loadServiceWorker(t).catch(d=>{console.warn("Exception while loading service worker:",d)}));let w=b(e,n);m.renderer==="canvaskit"?c.canvasKit=I(c,e,p,w):m.renderer==="skwasm"&&(c.skwasm=U(c,e,p,w));let f=new h;return f.setTrustedTypesPolicy(c.flutterTT.policy),this.didCreateEngineInitializer=f.didCreateEngineInitializer.bind(f),f.load(m,c,e,r,i)}};window._flutter||(window._flutter={});window._flutter.loader||(window._flutter.loader=new k);})();
+//# sourceMappingURL=flutter.js.map
+
+       token, so the manual <script src="flutter.js?v=13.0.3.241"> tag is intentionally gone. -->
 </head>
-<body style="background:#000;margin:0;"></body>
+<body>
+<!-- ============================================
+     LOADING SCREEN
+     ============================================ -->
+<div id="loading-screen">
+  <!-- Logo -->
+  <img id="loading-logo" src="icons/Icon-192.png" alt="Drama Live">
+
+  <!-- App Title -->
+  <div id="loading-title">DRAMA LIVE</div>
+
+  <!-- Version (populated from APP_VERSION; deploy.sh keeps APP_VERSION
+       in sync with lib/config/app_version.dart on each release) -->
+  <div id="loading-version"></div>
+
+  <!-- Spinner — sole loading indicator on the splash. -->
+  <div class="spinner-container">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Loading Text -->
+  <div id="loading-text">Loading...</div>
+</div>
+
+<script>
+  // Render the version label under the title.
+  //
+  // APP_VERSION is in cacheVersion format ("13.0.3.51" = "<version>.<buildNumber>"),
+  // so the LAST dot separates the two parts. Using lastIndexOf — not split('.') —
+  // keeps this correct if the version itself ever grows extra dots
+  // (e.g. "13.0.3-rc1.52").
+  //
+  // Defensive: if APP_VERSION is missing or malformed (someone running a dev
+  // build without deploy.sh substitution), the IIFE no-ops silently rather
+  // than throwing — splash stays clean, console stays quiet.
+  (function renderVersion() {
+    const el = document.getElementById('loading-version');
+    if (!el || typeof APP_VERSION !== 'string' || APP_VERSION.length === 0) return;
+    const lastDot = APP_VERSION.lastIndexOf('.');
+    if (lastDot === -1) {
+      el.textContent = 'v' + APP_VERSION;
+      return;
+    }
+    const version = APP_VERSION.slice(0, lastDot);
+    const buildNumber = APP_VERSION.slice(lastDot + 1);
+    el.textContent = 'v' + version + ' (build ' + buildNumber + ')';
+  })();
+
+  // Hide loading screen when Flutter is ready
+  window.addEventListener('flutter-first-frame', hideLoadingScreen);
+
+  // Fallback: Hide after 10 seconds max
+  setTimeout(hideLoadingScreen, 10000);
+</script>
+
+<!-- Flutter bootstrap: injects flutter.js, sets _flutter.buildConfig, and starts
+     the app (custom loader config lives in web/flutter_bootstrap.js). This single
+     line replaces the old `window.addEventListener('load', ... _flutter.loader.load)`
+     block that failed without buildConfig. -->
+<script src="flutter_bootstrap.js?v=13.0.3.241" async></script>
+
+<!-- =====================================================================
+     SERVER HEADERS (one-time setup, /opt/bitnami/apache/htdocs/.htaccess)
+
+     The reload-once flow assumes the entry files are always revalidated;
+     the <meta http-equiv> tags above are best-effort only. Hashed /
+     ?v=-stamped payloads stay long-cached.
+
+       <IfModule mod_headers.c>
+         <FilesMatch "^(index\.html|flutter_bootstrap\.js|flutter_service_worker\.js|version\.json|manifest\.json)$">
+           Header set Cache-Control "no-cache, must-revalidate"
+         </FilesMatch>
+         <FilesMatch "^main\.dart\.js$">
+           Header set Cache-Control "public, max-age=31536000"
+         </FilesMatch>
+       </IfModule>
+     ===================================================================== -->
+</body>
 </html>
