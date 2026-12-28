@@ -1,8 +1,10 @@
-#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS_264_Color.png" group-title="STC TV ©",STCtv MBC MASR 1 HD 
+#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS_264_Color.png" group-title="STC TV ©",STCtv Nile Drama 
+http://185.9.2.18/chid_352/tracks-v1a1/mono.m3u8
+#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS_264_Color.png" group-title="STC TV ©",STCtv MBC MASR 1 
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=8004a6813fbfe74903b41063f9d475ba:85409011875d7f74f547143f646d6bd9
 https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/MBMS_HEVC/wv-pr/manifest.mpd
-#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS2_264_Color.png" group-title="STC TV ©",STCtv MBC MASR 2 HD 
+#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/MBMS2_264_Color.png" group-title="STC TV ©",STCtv MBC MASR 2  
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=4da4fec209622c5da04762e8d2d2f1d7:4495168cf1a99038546b9d042dbe7c97
 https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/MBMS2_HEVC/wv-pr/manifest.mpd
@@ -14,7 +16,7 @@ https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/ONE_HEVC/wv-pr/manifest.mpd
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=61150a36a5ed957dd41bf69881041326:5a094e1441c243cbcd5d64dbff9e85fd
 https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/OND_HEVC/wv-pr/manifest.mpd
-#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/DMCHD_264_Color.png" group-title="STC TV ©",STCtv DMC HD
+#EXTINF:-1 tvg-logo="https://mpx-assets.intigral-ott.net/popcorn/images/channels/v3/logos/default/DMCHD_264_Color.png" group-title="STC TV ©",STCtv DMC
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=4d21aba8ce246031624260303189c1a0:e1ee80ac1dc31f54460a1a49484fbddf
 https://fastlyrwb-live.cdn.intigral-ott.net/bpk-tv/DMCHD_HEVC/wv-pr/manifest.mpd
