@@ -124,5 +124,14 @@ https://raw.githubusercontent.com/raid35/Arab/main/NEWS
 #EXTINF:-1 tvg-id="" tvg-name=ا"S" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVTCmMu7aWMdwkRk6gWVvd4fOT73yq7su82t735HmuCA&s=10",group-title="S,S
 https://raw.githubusercontent.com/buhtigd1/STV/main/stv.m3u
 
+#EXTINF:-1 tvg-id="caze1" tvg-name="CAZE TV 1" tvg-logo="" group-title="br",CAZE TV 1
+https://raid35.github.io/Arab/el_heddaf.html
+
+#EXTINF:-1 tvg-id="caze1" tvg-name="CAZE TV 1" tvg-logo="" group-title="br",CAZE TV 2
+https://web.dramalive.cc
+
+#EXTINF:-1 tvg-id="caze1" tvg-name="CAZE TV 1" tvg-logo="" group-title="br",CAZE TV 3
+https://raid35.github.io/Arab/sport.html?id=sport1
+
 #EXTINF:-1 tvg-logo="https://odia.ig.com.br/_midias/jpg/2023/01/13/1200x750/1_caze_tv_mundial_de_clubes-27682259.jpeg", group-title="ALL SPORTS", CAZE TV
 http://cross01.tvct.net:80/get.php?username=f0:70:4f:cb:bf:17&password=SVMJN2UCOB&type=m3u
